@@ -1,0 +1,3 @@
+firmware=build/sketch.ino.bin
+elf=build/sketch.ino.elf
+board=esp32-devkit-c-v4

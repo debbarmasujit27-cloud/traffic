@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "author": "ESP32 Hardware Migration",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0 },
+    { "type": "wokwi-led", "id": "carRed", "attrs": { "color": "red" } },
+    { "type": "wokwi-led", "id": "carYellow", "attrs": { "color": "yellow" } },
+    { "type": "wokwi-led", "id": "carGreen", "attrs": { "color": "green" } },
+    { "type": "wokwi-led", "id": "pedWalk", "attrs": { "color": "limegreen" } },
+    { "type": "wokwi-led", "id": "pedStop", "attrs": { "color": "red" } },
+    { "type": "wokwi-pushbutton", "id": "pedBtn", "attrs": { "color": "blue" } }
+  ],
+  "connections": [
+    [ "esp:25", "carRed:A", "red", [] ],
+    [ "esp:26", "carYellow:A", "gold", [] ],
+    [ "esp:27", "carGreen:A", "green", [] ],
+    [ "esp:32", "pedWalk:A", "limegreen", [] ],
+    [ "esp:33", "pedStop:A", "crimson", [] ],
+    [ "esp:14", "pedBtn:1.l", "blue", [] ],
+    [ "pedBtn:2.r", "esp:GND.1", "black", [] ]
+  ]
+}

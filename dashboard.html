@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ESP32 Traffic Light Controller</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 560px; margin: 2rem auto; padding: 0 1rem; }
+    .row { display: flex; gap: 1rem; align-items: center; margin: 1rem 0; }
+    .lamp { width: 28px; height: 28px; border-radius: 50%; background: #333; opacity: 0.25; }
+    .on { opacity: 1; }
+    .red { background: #e11d48; }
+    .yellow { background: #eab308; }
+    .green { background: #16a34a; }
+    button { padding: 0.6rem 1rem; font-size: 1rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>ESP32 Traffic Light Dashboard</h1>
+  <p>ESP32 IP: <input id="ip" value="192.168.1.50" /> <button id="save">Connect</button></p>
+  <div class="row">
+    <div id="carR" class="lamp red"></div>
+    <div id="carY" class="lamp yellow"></div>
+    <div id="carG" class="lamp green"></div>
+    <span id="stateText">Loading...</span>
+  </div>
+  <p>Pedestrian request: <strong id="pedStatus">No</strong></p>
+  <button id="reqPed">Request Pedestrian Crossing</button>
+  <p>Uptime: <span id="uptime">0</span>s | RSSI: <span id="rssi">0</span> dBm</p>
+
+  <script>
+    let baseUrl = `http://${document.getElementById('ip').value}`;
+    document.getElementById('save').onclick = () => {
+      baseUrl = `http://${document.getElementById('ip').value.trim()}`;
+      poll();
+    };
+    document.getElementById('reqPed').onclick = async () => {
+      await fetch(`${baseUrl}/api/ped-request`, { method: 'POST' });
+      poll();
+    };
+    async function poll() {
+      try {
+        const res = await fetch(`${baseUrl}/api/status`);
+        const d = await res.json();
+        document.getElementById('stateText').textContent = d.state;
+        document.getElementById('pedStatus').textContent = d.pedRequested ? 'Pending' : 'No';
+        document.getElementById('uptime').textContent = d.uptimeSec;
+        document.getElementById('rssi').textContent = d.rssi;
+        const isWalk = d.state === 'PED_WALK' || d.state === 'PED_CLEAR';
+        document.getElementById('carR').classList.toggle('on', isWalk);
+        document.getElementById('carY').classList.toggle('on', d.state === 'CAR_YELLOW');
+        document.getElementById('carG').classList.toggle('on', d.state === 'CAR_GREEN');
+      } catch (e) {
+        document.getElementById('stateText').textContent = 'Offline';
+      }
+    }
+    setInterval(poll, 1000);
+    poll();
+  </script>
+</body>
+</html>
